@@ -14,7 +14,7 @@ useEffect(sideEffect, []);
 useEffect(sideEffect, [currentUser]);
 ```
 
-**Your answer:**
+**`useEffect` lets a React component run side-effect code after the component renders. A side effect is something like fetching data, setting up an event listener, or syncing something outside of React. The dependency array controls when the effect runs. `useEffect(sideEffect);` runs after every render, `useEffect(sideEffect, []);` runs only once when the component first mounts, and `useEffect(sideEffect, [currentUser]);` runs when the component first mounts and again whenever currentUser changes.**
 
 ---
 
@@ -32,7 +32,7 @@ const loadData = async () => {
 useEffect(loadData, []);
 ```
 
-**Your answer:**
+**The problem is that the function passed directly into useEffect should not be an async function. An async function automatically returns a Promise, but React expects the effect function to either return nothing or return a cleanup function. The correct workaround is to define an async function inside the useEffect and then call it. Also, the example has a naming issue because loadData calls itself, which would cause an infinite recursive call.**
 
 ---
 
@@ -40,7 +40,7 @@ useEffect(loadData, []);
 
 Describe the **refetch-after-write** pattern. Why do we re-fetch the full list from the server after a POST, PATCH, or DELETE, rather than just updating the state array directly in the frontend?
 
-**Your answer:**
+**The `refetch-after-write pattern` means that after we change data with a POST, PATCH, or DELETE request, we fetch the full updated list again from the server. This keeps the frontend state matched with the real database state. We do this instead of manually editing the state array because the server might change, validate, sort, or return the data differently than we expect. Refetching is safer because the UI shows the true version of the data stored in the database.**
 
 ---
 
@@ -54,7 +54,7 @@ In development, the React app runs on `http://localhost:5173` and the Express se
 
 (c) Why don't we need the proxy in production?
 
-**Your answer:**
+**If I write `fetch('/api/entries')` in React without a proxy, the request goes to the same origin as the frontend, which is `http://localhost:5173/api/entries`. The problem is that the Express server is actually running on `http://localhost:8080`, so the request would not hit the correct server by default. The Vite proxy forwards requests that start with /api from the frontend dev server to the Express backend server. In production, we do not need the proxy because Express serves the built React app and the API from the same origin.**
 
 ---
 
@@ -66,7 +66,7 @@ Identify the bug and explain why the original code causes this behavior. Then ex
 
 ```jsx
 const App = () => {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const [posts, setPosts] = useState([]);
   const [count, setCount] = useState(0);
 
@@ -82,8 +82,10 @@ const App = () => {
 
   return (
     <>
-      <button onClick={() => setCount(c => c + 1)}>Clicked {count} times</button>
-      <input value={query} onChange={e => setQuery(e.target.value)} />
+      <button onClick={() => setCount((c) => c + 1)}>
+        Clicked {count} times
+      </button>
+      <input value={query} onChange={(e) => setQuery(e.target.value)} />
       <button onClick={() => {}}>Search</button>
       <PostList posts={posts} />
     </>
@@ -91,6 +93,6 @@ const App = () => {
 };
 ```
 
-**Your answer:**
+**The bug is that the useEffect does not have a dependency array. Because of that, the effect runs after every render, even if the search query did not change. For example, clicking the count button updates count, which causes a re-render, and then the fetch runs again even though query is the same. To fix it, I would add `[query]` as the dependency array so the effect only runs when the search query changes.**
 
 ---
